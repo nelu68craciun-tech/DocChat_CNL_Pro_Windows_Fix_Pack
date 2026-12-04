@@ -1,0 +1,35 @@
+name: Build DocChat CNL Pro Native Windows
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build native desktop application
+        shell: pwsh
+        run: ./build_windows.ps1
+      - name: Locate or pack portable zip
+        shell: pwsh
+        run: |
+          $target = Join-Path $PWD.Path "DocChat-CNL-Pro-Windows-Portable.zip"
+          if (-not (Test-Path $target)) {
+            $found = Get-ChildItem -Path . -Recurse -Filter "*.zip" | Select-Object -First 1
+            if ($found) {
+              Copy-Item -Path $found.FullName -Destination $target -Force
+            } elseif (Test-Path "dist\DocChat_CNL_Pro") {
+              Compress-Archive -Path "dist\DocChat_CNL_Pro\*" -DestinationPath $target -Force
+            }
+          }
+          if (-not (Test-Path $target)) {
+            throw "Nu s-a gasit nicio arhiva zip la $target"
+          }
+          Write-Host "Arhiva pregatita pentru upload: $target"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DocChat-CNL-Pro-Windows-Portable
+          path: DocChat-CNL-Pro-Windows-Portable.zip
+          if-no-files-found: error
