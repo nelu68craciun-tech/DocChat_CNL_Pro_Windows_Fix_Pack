@@ -1,0 +1,2 @@
+Model: Qwen2.5-1.5B-Instruct-GGUF. Consultă licența și termenii modelului la sursa oficială înainte de distribuire.
+Biblioteca Medicina V5.15 este furnizată din arhiva proiectului inițial; drepturile și permisiunile de redistribuire trebuie confirmate de deținător.
